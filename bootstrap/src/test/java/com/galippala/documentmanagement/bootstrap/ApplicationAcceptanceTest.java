@@ -25,4 +25,15 @@ class ApplicationAcceptanceTest {
 
         assertThat(outputFile).isEmptyFile();
     }
+
+    @Test
+    @DisplayName("[IO-1] empty and whitespace-only lines in the input file are skipped")
+    void emptyAndWhitespaceOnlyLinesAreSkipped() throws IOException {
+        Path inputFile = Files.writeString(workDir.resolve("input.jsonl"), "\n   \n\n");
+        Path outputFile = workDir.resolve("output.jsonl");
+
+        new DocumentManagementApplication().run(inputFile, outputFile);
+
+        assertThat(outputFile).isEmptyFile();
+    }
 }
