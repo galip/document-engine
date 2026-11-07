@@ -43,8 +43,7 @@ class ApplicationAcceptanceTest {
 
     @Test
     @Disabled("Outer TDD loop: enabled when all commands are implemented")
-    @DisplayName("the spec walkthrough scenario produces the expected output")
-    void specWalkthroughScenario() throws IOException, URISyntaxException {
+    void specWalkthroughProducesExpectedOutput() throws IOException, URISyntaxException {
         Path scenario = scenarioDirectory("spec-walkthrough");
         Path outputFile = workDir.resolve("output.jsonl");
 
