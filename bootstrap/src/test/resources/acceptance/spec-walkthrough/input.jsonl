@@ -1,0 +1,24 @@
+{"command":"create","payload":{"path":"/","metadata":{"id":1,"name":"HR","type":"DIRECTORY","policies":[]}}}
+{"command":"create","payload":{"path":"/HR","metadata":{"id":2,"name":"education","type":"DIRECTORY","policies":[]}}}
+{"command":"create","payload":{"path":"/","metadata":{"id":3,"name":"readme","type":"FILE","policies":[]}}}
+{"command":"create","payload":{"path":"/HR/education", metadata: {"id": 132, "name": "notes", "type":"FILE", policies:[333]}}}
+{"command":"set-content","payload":{"documentId":int, "content": "some content to save"}}}
+{"command":"set-content","payload":{"documentId":132,"content":"some content to save"}}
+{"command":"get-content","payload":{"documentId":132}}}
+{"command":"list","payload":{"path":"/HR/education"}}
+{"command":"move","payload":{"from":"/HR/education/notes","to":"/"}}
+{"command":"approve","payload":{"documentId":132}}
+{"command":"set-content","payload":{"documentId":132,"content":"changed"}}
+{"command":"delete","payload":{"documentId":132}}
+{"command":"approve","payload":{"documentId":132}}
+{"command":"move","payload":{"from":"/HR/education/notes","to":"/HR"}}
+{"command":"list","payload":{"path":"/HR"}}
+{"command":"set-policy","payload":{"documentId":132,"policyId":222}}
+{"command":"delete","payload":{"documentId":132}}
+{"command":"make-draft","payload":{"documentId":132}}
+{"command":"list","payload":{"path":"/HR/education"}}
+{"command":"delete","payload":{"documentId":132}}
+{"command":"create","payload":{"path":"/HR/education","metadata":{"id":10,"name":"Education notes.txt","type":"FILE","policies":[]}}}
+{"command":"move","payload":{"from":"/HR/education/Education notes.txt", "to": "/HR"}}}
+{"command":"rename","payload":{"documentId":133,"name":"summary"}}
+{"command":"archive","payload":{"documentId":133}}
