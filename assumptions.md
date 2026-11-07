@@ -15,8 +15,9 @@ assumption.
 
 ## 2. Input and output
 
-- **IO-1:** The input file has one command per line (JSON Lines). Empty lines are skipped. One result line is written to
-  the output file for every command, in the same order.
+- **IO-1:** The input file has one command per line (JSON Lines). Empty or whitespace-only lines are skipped. One
+  result line is written to the output file for every command, in the same order, so an empty input file gives an
+  empty output file.
 - **IO-2:** If a command fails, its error is written and the app continues with the next command.
 - **IO-3:** A failed command returns `{"result":false,"message":"..."}`. The message is always a string, also for `list`
   and `get-content`. Unknown commands, missing fields and wrong field types return an error in the same format.
