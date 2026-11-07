@@ -22,3 +22,5 @@
 {"command":"move","payload":{"from":"/HR/education/Education notes.txt", "to": "/HR"}}}
 {"command":"rename","payload":{"documentId":133,"name":"summary"}}
 {"command":"archive","payload":{"documentId":133}}
+{"command":"set-policy","payload":{"documentId":2,"policyId":222}}
+{"command":"delete","payload":{"documentId":2}}

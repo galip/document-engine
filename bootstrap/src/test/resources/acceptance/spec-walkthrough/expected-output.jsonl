@@ -11,14 +11,16 @@
 {"result":false,"message":"Document 132 is in REVIEW and its content can't be changed"}
 {"result":false,"message":"Document 132 is in REVIEW and can't be deleted"}
 {"result":true,"message":"Document 132 is now in PUBLISHED"}
-{"result":true,"message":"Node 132 copied to /HR as node 133"}
+{"result":true,"message":"Document 132 copied to /HR as document 133"}
 {"result":true,"message":{"children":[{"id":2,"name":"education","type":"DIRECTORY","policies":[]},{"id":133,"name":"notes","type":"FILE","policies":[333]}]}}
-{"result":true,"message":"Policy 222 set on node 132"}
-{"result":false,"message":"Node 132 has policy 222 and can't be deleted"}
+{"result":true,"message":"Policy 222 set on document 132"}
+{"result":false,"message":"Document 132 has policy 222 and can't be deleted"}
 {"result":true,"message":"Document 132 is now in DRAFT"}
 {"result":true,"message":{"children":[{"id":132,"name":"notes","type":"FILE","policies":[]}]}}
 {"result":true,"message":{"content":"some content to save"}}
 {"result":true,"message":"Document Education notes.txt created"}
-{"result":true,"message":"Node 10 moved to /HR"}
-{"result":true,"message":"Node 133 renamed to summary"}
+{"result":true,"message":"Document 10 moved to /HR"}
+{"result":true,"message":"Document 133 renamed to summary"}
 {"result":false,"message":"Unknown command: archive"}
+{"result":true,"message":"Policy 222 set on directory 2"}
+{"result":false,"message":"Directory 2 has policy 222 and can't be deleted"}
