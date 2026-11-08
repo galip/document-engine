@@ -57,7 +57,88 @@ class DocumentTest {
         assertThat(document).isNotEqualTo(otherDocument);
     }
 
+    @Test
+    void approveMovesADraftToReview() {
+        Document document = newDocument();
+
+        document.approve();
+
+        assertThat(document.status()).isEqualTo(DocumentStatus.REVIEW);
+    }
+
+    @Test
+    void approveMovesAReviewToPublished() {
+        Document document = documentInReview();
+
+        document.approve();
+
+        assertThat(document.status()).isEqualTo(DocumentStatus.PUBLISHED);
+    }
+
+    @Test
+    @DisplayName("[LC-1] a PUBLISHED document can't be approved and stays PUBLISHED")
+    void publishedCanNotBeApproved() {
+        Document document = publishedDocument();
+
+        assertThatThrownBy(document::approve)
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is in PUBLISHED and can't be approved");
+        assertThat(document.status()).isEqualTo(DocumentStatus.PUBLISHED);
+    }
+
+    @Test
+    void rejectMovesAReviewBackToDraft() {
+        Document document = documentInReview();
+
+        document.reject();
+
+        assertThat(document.status()).isEqualTo(DocumentStatus.DRAFT);
+    }
+
+    @Test
+    @DisplayName("[LC-1] a DRAFT document can't be rejected and stays DRAFT")
+    void draftCanNotBeRejected() {
+        Document document = newDocument();
+
+        assertThatThrownBy(document::reject)
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is in DRAFT and can't be rejected");
+        assertThat(document.status()).isEqualTo(DocumentStatus.DRAFT);
+    }
+
+    @Test
+    void makeDraftMovesAPublishedDocumentBackToDraft() {
+        Document document = publishedDocument();
+
+        document.makeDraft();
+
+        assertThat(document.status()).isEqualTo(DocumentStatus.DRAFT);
+    }
+
+    @Test
+    @DisplayName("[LC-1] a DRAFT document can't be made draft and stays DRAFT")
+    void draftCanNotBeMadeDraft() {
+        Document document = newDocument();
+
+        assertThatThrownBy(document::makeDraft)
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is in DRAFT and can't be made draft");
+        assertThat(document.status()).isEqualTo(DocumentStatus.DRAFT);
+    }
+
     private static Document newDocument() {
         return Document.create(new NodeId(132), new NodeId(2), new DocumentName("notes"));
+    }
+
+    private static Document documentInReview() {
+        Document document = newDocument();
+        document.approve();
+        return document;
+    }
+
+    private static Document publishedDocument() {
+        Document document = documentInReview();
+        document.approve();
+        return document;
     }
 }

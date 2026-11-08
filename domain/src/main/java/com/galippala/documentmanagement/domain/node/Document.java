@@ -12,7 +12,7 @@ public final class Document implements AggregateRoot {
     private final NodeId id;
     private final NodeId parentId;
     private final DocumentName name;
-    private final DocumentStatus status;
+    private DocumentStatus status;
     private final DocumentContent content;
     private final Set<PolicyId> policies;
 
@@ -37,6 +37,18 @@ public final class Document implements AggregateRoot {
         }
 
         return new Document(id, parentId, name, DocumentStatus.DRAFT, new DocumentContent(""), new LinkedHashSet<>());
+    }
+
+    public void approve() {
+        status = status.afterApprove().orElseThrow(() -> notAllowed("can't be approved"));
+    }
+
+    public void reject() {
+        status = status.afterReject().orElseThrow(() -> notAllowed("can't be rejected"));
+    }
+
+    public void makeDraft() {
+        status = status.afterMakeDraft().orElseThrow(() -> notAllowed("can't be made draft"));
     }
 
     public NodeId id() {
@@ -71,5 +83,9 @@ public final class Document implements AggregateRoot {
     @Override
     public int hashCode() {
         return id.hashCode();
+    }
+
+    private OperationNotAllowedException notAllowed(String reason) {
+        return new OperationNotAllowedException("Document " + id.value() + " is in " + status + " and " + reason);
     }
 }
