@@ -10,7 +10,7 @@ import java.util.Set;
 public final class Document implements AggregateRoot {
 
     private final NodeId id;
-    private final NodeId parentId;
+    private NodeId parentId;
     private DocumentName name;
     private DocumentStatus status;
     private DocumentContent content;
@@ -48,6 +48,10 @@ public final class Document implements AggregateRoot {
     }
 
     public void makeDraft() {
+        if (NodeId.ROOT.equals(parentId)) {
+            throw new OperationNotAllowedException(
+                    "Document " + id.value() + " is directly under root and can't be made draft");
+        }
         status = status.afterMakeDraft().orElseThrow(() -> notAllowed("can't be made draft"));
     }
 
@@ -63,6 +67,16 @@ public final class Document implements AggregateRoot {
             throw notAllowed("can't be renamed");
         }
         name = newName;
+    }
+
+    public void moveTo(NodeId newParentId) {
+        if (status.isLocked()) {
+            throw notAllowed("can't be moved");
+        }
+        if (status == DocumentStatus.DRAFT && NodeId.ROOT.equals(newParentId)) {
+            throw new OperationNotAllowedException("A DRAFT document can't be moved to root");
+        }
+        parentId = newParentId;
     }
 
     public NodeId id() {

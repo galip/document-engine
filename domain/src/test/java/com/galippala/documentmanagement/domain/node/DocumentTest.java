@@ -184,6 +184,56 @@ class DocumentTest {
         assertThat(document.name()).isEqualTo(new DocumentName("notes"));
     }
 
+    @Test
+    void aDraftCanBeMovedToAnotherDirectory() {
+        Document document = newDocument();
+
+        document.moveTo(new NodeId(5));
+
+        assertThat(document.parentId()).isEqualTo(new NodeId(5));
+    }
+
+    @Test
+    void aReviewCanNotBeMoved() {
+        Document document = documentInReview();
+
+        assertThatThrownBy(() -> document.moveTo(new NodeId(5)))
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is in REVIEW and can't be moved");
+        assertThat(document.parentId()).isEqualTo(new NodeId(2));
+    }
+
+    @Test
+    void aDraftCanNotBeMovedToRoot() {
+        Document document = newDocument();
+
+        assertThatThrownBy(() -> document.moveTo(NodeId.ROOT))
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("A DRAFT document can't be moved to root");
+        assertThat(document.parentId()).isEqualTo(new NodeId(2));
+    }
+
+    @Test
+    void aPublishedDocumentCanBeMovedToRoot() {
+        Document document = publishedDocument();
+
+        document.moveTo(NodeId.ROOT);
+
+        assertThat(document.parentId()).isEqualTo(NodeId.ROOT);
+    }
+
+    @Test
+    @DisplayName("[ROOT-2] a PUBLISHED document directly under root can't be made draft")
+    void aPublishedDocumentUnderRootCanNotBeMadeDraft() {
+        Document document = publishedDocument();
+        document.moveTo(NodeId.ROOT);
+
+        assertThatThrownBy(document::makeDraft)
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is directly under root and can't be made draft");
+        assertThat(document.status()).isEqualTo(DocumentStatus.PUBLISHED);
+    }
+
     private static Document newDocument() {
         return Document.create(new NodeId(132), new NodeId(2), new DocumentName("notes"));
     }
