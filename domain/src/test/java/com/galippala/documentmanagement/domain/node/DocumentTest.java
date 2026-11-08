@@ -156,6 +156,34 @@ class DocumentTest {
         assertThat(document.content().value()).isEmpty();
     }
 
+    @Test
+    void aDraftCanBeRenamed() {
+        Document document = newDocument();
+
+        document.rename(new DocumentName("summary"));
+
+        assertThat(document.name()).isEqualTo(new DocumentName("summary"));
+    }
+
+    @Test
+    void aPublishedDocumentCanBeRenamed() {
+        Document document = publishedDocument();
+
+        document.rename(new DocumentName("summary"));
+
+        assertThat(document.name()).isEqualTo(new DocumentName("summary"));
+    }
+
+    @Test
+    void aReviewCanNotBeRenamed() {
+        Document document = documentInReview();
+
+        assertThatThrownBy(() -> document.rename(new DocumentName("summary")))
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is in REVIEW and can't be renamed");
+        assertThat(document.name()).isEqualTo(new DocumentName("notes"));
+    }
+
     private static Document newDocument() {
         return Document.create(new NodeId(132), new NodeId(2), new DocumentName("notes"));
     }

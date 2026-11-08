@@ -11,7 +11,7 @@ public final class Document implements AggregateRoot {
 
     private final NodeId id;
     private final NodeId parentId;
-    private final DocumentName name;
+    private DocumentName name;
     private DocumentStatus status;
     private DocumentContent content;
     private final Set<PolicyId> policies;
@@ -56,6 +56,13 @@ public final class Document implements AggregateRoot {
             throw notAllowed("its content can't be changed");
         }
         content = newContent;
+    }
+
+    public void rename(DocumentName newName) {
+        if (status.isLocked()) {
+            throw notAllowed("can't be renamed");
+        }
+        name = newName;
     }
 
     public NodeId id() {
