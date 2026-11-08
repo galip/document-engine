@@ -1,7 +1,10 @@
 package com.galippala.documentmanagement.domain.node;
 
+import com.galippala.documentmanagement.domain.policy.PolicyId;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -250,6 +253,85 @@ class DocumentTest {
         assertThatThrownBy(documentInReview()::checkCanBeDeleted)
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Document 132 is in REVIEW and can't be deleted");
+    }
+
+    @Test
+    void aPolicyCanBeSetOnADraft() {
+        Document document = newDocument();
+
+        document.setPolicy(new PolicyId(222));
+
+        assertThat(document.policies()).containsExactly(new PolicyId(222));
+    }
+
+    @Test
+    void aPolicyCanBeSetOnAPublishedDocument() {
+        Document document = publishedDocument();
+
+        document.setPolicy(new PolicyId(222));
+
+        assertThat(document.policies()).containsExactly(new PolicyId(222));
+    }
+
+    @Test
+    void aPolicyCanNotBeSetOnAReview() {
+        Document document = documentInReview();
+
+        assertThatThrownBy(() -> document.setPolicy(new PolicyId(222)))
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is in REVIEW and policies can't be set on it");
+        assertThat(document.policies()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("[CMD-POLICY-2] setting a policy that is already set changes nothing")
+    void settingTheSamePolicyAgainChangesNothing() {
+        Document document = newDocument();
+        document.setPolicy(new PolicyId(222));
+
+        document.setPolicy(new PolicyId(222));
+
+        assertThat(document.policies()).containsExactly(new PolicyId(222));
+    }
+
+    @Test
+    void policiesKeepTheOrderTheyWereSetIn() {
+        Document document = newDocument();
+
+        document.setPolicy(new PolicyId(333));
+        document.setPolicy(new PolicyId(222));
+
+        assertThat(document.policies()).containsExactly(new PolicyId(333), new PolicyId(222));
+    }
+
+    @Test
+    @DisplayName("[LC-2] make-draft removes all policies")
+    void makeDraftRemovesAllPolicies() {
+        Document document = publishedDocument();
+        document.setPolicy(new PolicyId(222));
+
+        document.makeDraft();
+
+        assertThat(document.policies()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("[LC-2] reject keeps the policies")
+    void rejectKeepsThePolicies() {
+        Document document = newDocument();
+        document.setPolicy(new PolicyId(222));
+        document.approve();
+
+        document.reject();
+
+        assertThat(document.policies()).containsExactly(new PolicyId(222));
+    }
+
+    @Test
+    void policiesCanNotBeChangedFromOutside() {
+        Set<PolicyId> policies = newDocument().policies();
+
+        assertThatThrownBy(() -> policies.add(new PolicyId(222))).isInstanceOf(UnsupportedOperationException.class);
     }
 
     private static Document newDocument() {

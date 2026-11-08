@@ -53,6 +53,7 @@ public final class Document implements AggregateRoot {
                     "Document " + id.value() + " is directly under root and can't be made draft");
         }
         status = status.afterMakeDraft().orElseThrow(() -> notAllowed("can't be made draft"));
+        policies.clear();
     }
 
     public void setContent(DocumentContent newContent) {
@@ -83,6 +84,13 @@ public final class Document implements AggregateRoot {
         if (status.isLocked()) {
             throw notAllowed("can't be deleted");
         }
+    }
+
+    public void setPolicy(PolicyId policyId) {
+        if (status.isLocked()) {
+            throw notAllowed("policies can't be set on it");
+        }
+        policies.add(policyId);
     }
 
     public NodeId id() {
