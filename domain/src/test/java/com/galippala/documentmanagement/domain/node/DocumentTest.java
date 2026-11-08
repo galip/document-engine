@@ -126,6 +126,36 @@ class DocumentTest {
         assertThat(document.status()).isEqualTo(DocumentStatus.DRAFT);
     }
 
+    @Test
+    void contentOfADraftCanBeChanged() {
+        Document document = newDocument();
+
+        document.setContent(new DocumentContent("some content to save"));
+
+        assertThat(document.content()).isEqualTo(new DocumentContent("some content to save"));
+    }
+
+    @Test
+    @DisplayName("[LC-3] the content of a REVIEW document can't be changed")
+    void contentOfAReviewCanNotBeChanged() {
+        Document document = documentInReview();
+
+        assertThatThrownBy(() -> document.setContent(new DocumentContent("new content")))
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is in REVIEW and its content can't be changed");
+        assertThat(document.content().value()).isEmpty();
+    }
+
+    @Test
+    void contentOfAPublishedDocumentCanNotBeChanged() {
+        Document document = publishedDocument();
+
+        assertThatThrownBy(() -> document.setContent(new DocumentContent("new content")))
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is in PUBLISHED and its content can't be changed");
+        assertThat(document.content().value()).isEmpty();
+    }
+
     private static Document newDocument() {
         return Document.create(new NodeId(132), new NodeId(2), new DocumentName("notes"));
     }

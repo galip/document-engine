@@ -13,7 +13,7 @@ public final class Document implements AggregateRoot {
     private final NodeId parentId;
     private final DocumentName name;
     private DocumentStatus status;
-    private final DocumentContent content;
+    private DocumentContent content;
     private final Set<PolicyId> policies;
 
     private Document(
@@ -49,6 +49,13 @@ public final class Document implements AggregateRoot {
 
     public void makeDraft() {
         status = status.afterMakeDraft().orElseThrow(() -> notAllowed("can't be made draft"));
+    }
+
+    public void setContent(DocumentContent newContent) {
+        if (!status.allowsContentChange()) {
+            throw notAllowed("its content can't be changed");
+        }
+        content = newContent;
     }
 
     public NodeId id() {
