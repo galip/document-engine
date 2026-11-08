@@ -4,6 +4,7 @@ import com.galippala.documentmanagement.domain.policy.PolicyId;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 public final class Document implements Node {
@@ -36,6 +37,16 @@ public final class Document implements Node {
         }
 
         return new Document(id, parentId, name, DocumentStatus.DRAFT, new DocumentContent(""), new LinkedHashSet<>());
+    }
+
+    public static Document restore(DocumentSnapshot snapshot) {
+        return new Document(
+                snapshot.id(),
+                snapshot.parentId(),
+                snapshot.name(),
+                snapshot.status(),
+                snapshot.content(),
+                new LinkedHashSet<>(snapshot.policies()));
     }
 
     public void approve() {
@@ -92,6 +103,10 @@ public final class Document implements Node {
             throw notAllowed("policies can't be set on it");
         }
         policies.add(policyId);
+    }
+
+    public DocumentSnapshot snapshot() {
+        return new DocumentSnapshot(id, parentId, name, status, content, List.copyOf(policies));
     }
 
     @Override

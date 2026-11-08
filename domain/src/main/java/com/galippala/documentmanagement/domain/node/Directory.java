@@ -4,6 +4,7 @@ import com.galippala.documentmanagement.domain.policy.PolicyId;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 public final class Directory implements Node {
@@ -24,6 +25,11 @@ public final class Directory implements Node {
         return new Directory(id, parentId, name, new LinkedHashSet<>());
     }
 
+    public static Directory restore(DirectorySnapshot snapshot) {
+        return new Directory(
+                snapshot.id(), snapshot.parentId(), snapshot.name(), new LinkedHashSet<>(snapshot.policies()));
+    }
+
     public void rename(DirectoryName newName) {
         name = newName;
     }
@@ -36,6 +42,10 @@ public final class Directory implements Node {
     @Override
     public void setPolicy(PolicyId policyId) {
         policies.add(policyId);
+    }
+
+    public DirectorySnapshot snapshot() {
+        return new DirectorySnapshot(id, parentId, name, List.copyOf(policies));
     }
 
     @Override

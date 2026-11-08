@@ -334,6 +334,52 @@ class DocumentTest {
         assertThatThrownBy(() -> policies.add(new PolicyId(222))).isInstanceOf(UnsupportedOperationException.class);
     }
 
+    @Test
+    void aRestoredDocumentHasTheSameStateAsTheOriginal() {
+        Document document = newDocument();
+        document.setContent(new DocumentContent("some content to save"));
+        document.setPolicy(new PolicyId(333));
+        document.setPolicy(new PolicyId(222));
+        document.approve();
+        DocumentSnapshot snapshot = document.snapshot();
+
+        Document restored = Document.restore(snapshot);
+
+        assertThat(restored.snapshot()).isEqualTo(snapshot);
+    }
+
+    @Test
+    void aPublishedDocumentMovedToRootCanBeRestored() {
+        Document document = publishedDocument();
+        document.moveTo(NodeId.ROOT);
+
+        Document restored = Document.restore(document.snapshot());
+
+        assertThat(restored.parentId()).isEqualTo(NodeId.ROOT);
+    }
+
+    @Test
+    void aSnapshotDoesNotChangeWhenTheDocumentChanges() {
+        Document document = newDocument();
+        DocumentSnapshot snapshot = document.snapshot();
+
+        document.setContent(new DocumentContent("some content to save"));
+        document.setPolicy(new PolicyId(222));
+
+        assertThat(snapshot.content().value()).isEmpty();
+        assertThat(snapshot.policies()).isEmpty();
+    }
+
+    @Test
+    void aSnapshotDoesNotChangeWhenTheRestoredDocumentChanges() {
+        DocumentSnapshot snapshot = newDocument().snapshot();
+        Document restored = Document.restore(snapshot);
+
+        restored.setPolicy(new PolicyId(222));
+
+        assertThat(snapshot.policies()).isEmpty();
+    }
+
     private static Document newDocument() {
         return Document.create(new NodeId(132), new NodeId(2), new DocumentName("notes"));
     }

@@ -95,6 +95,39 @@ class DirectoryTest {
         assertThat(directory).isNotEqualTo(otherDirectory);
     }
 
+    @Test
+    void aRestoredDirectoryHasTheSameStateAsTheOriginal() {
+        Directory directory = newDirectory();
+        directory.setPolicy(new PolicyId(222));
+        DirectorySnapshot snapshot = directory.snapshot();
+
+        Directory restored = Directory.restore(snapshot);
+
+        assertThat(restored.snapshot()).isEqualTo(snapshot);
+    }
+
+    @Test
+    void aSnapshotDoesNotChangeWhenTheDirectoryChanges() {
+        Directory directory = newDirectory();
+        DirectorySnapshot snapshot = directory.snapshot();
+
+        directory.rename(new DirectoryName("training"));
+        directory.setPolicy(new PolicyId(222));
+
+        assertThat(snapshot.name()).isEqualTo(new DirectoryName("education"));
+        assertThat(snapshot.policies()).isEmpty();
+    }
+
+    @Test
+    void aSnapshotDoesNotChangeWhenTheRestoredDirectoryChanges() {
+        DirectorySnapshot snapshot = newDirectory().snapshot();
+        Directory restored = Directory.restore(snapshot);
+
+        restored.setPolicy(new PolicyId(222));
+
+        assertThat(snapshot.policies()).isEmpty();
+    }
+
     private static Directory newDirectory() {
         return Directory.create(new NodeId(2), new NodeId(1), new DirectoryName("education"));
     }
