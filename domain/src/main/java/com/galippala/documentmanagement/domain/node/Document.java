@@ -1,0 +1,75 @@
+package com.galippala.documentmanagement.domain.node;
+
+import com.galippala.documentmanagement.domain.policy.PolicyId;
+import com.galippala.documentmanagement.domain.shared.AggregateRoot;
+
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+public final class Document implements AggregateRoot {
+
+    private final NodeId id;
+    private final NodeId parentId;
+    private final DocumentName name;
+    private final DocumentStatus status;
+    private final DocumentContent content;
+    private final Set<PolicyId> policies;
+
+    private Document(
+            NodeId id,
+            NodeId parentId,
+            DocumentName name,
+            DocumentStatus status,
+            DocumentContent content,
+            Set<PolicyId> policies) {
+        this.id = id;
+        this.parentId = parentId;
+        this.name = name;
+        this.status = status;
+        this.content = content;
+        this.policies = policies;
+    }
+
+    public static Document create(NodeId id, NodeId parentId, DocumentName name) {
+        if (NodeId.ROOT.equals(parentId)) {
+            throw new OperationNotAllowedException("Documents can't be created directly under root");
+        }
+
+        return new Document(id, parentId, name, DocumentStatus.DRAFT, new DocumentContent(""), new LinkedHashSet<>());
+    }
+
+    public NodeId id() {
+        return id;
+    }
+
+    public NodeId parentId() {
+        return parentId;
+    }
+
+    public DocumentName name() {
+        return name;
+    }
+
+    public DocumentStatus status() {
+        return status;
+    }
+
+    public DocumentContent content() {
+        return content;
+    }
+
+    public Set<PolicyId> policies() {
+        return Collections.unmodifiableSet(policies);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Document document && id.equals(document.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
+}
