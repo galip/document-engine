@@ -79,6 +79,12 @@ public final class Document implements AggregateRoot {
         parentId = newParentId;
     }
 
+    public void checkCanBeDeleted() {
+        if (status.isLocked()) {
+            throw notAllowed("can't be deleted");
+        }
+    }
+
     public NodeId id() {
         return id;
     }

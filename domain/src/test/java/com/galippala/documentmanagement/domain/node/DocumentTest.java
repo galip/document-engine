@@ -4,6 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DocumentTest {
@@ -232,6 +233,23 @@ class DocumentTest {
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Document 132 is directly under root and can't be made draft");
         assertThat(document.status()).isEqualTo(DocumentStatus.PUBLISHED);
+    }
+
+    @Test
+    void aDraftCanBeDeleted() {
+        assertThatCode(newDocument()::checkCanBeDeleted).doesNotThrowAnyException();
+    }
+
+    @Test
+    void aPublishedDocumentCanBeDeleted() {
+        assertThatCode(publishedDocument()::checkCanBeDeleted).doesNotThrowAnyException();
+    }
+
+    @Test
+    void aReviewCanNotBeDeleted() {
+        assertThatThrownBy(documentInReview()::checkCanBeDeleted)
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is in REVIEW and can't be deleted");
     }
 
     private static Document newDocument() {
