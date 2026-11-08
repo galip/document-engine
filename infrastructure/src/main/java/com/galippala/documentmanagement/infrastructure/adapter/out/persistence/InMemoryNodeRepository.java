@@ -62,4 +62,13 @@ public final class InMemoryNodeRepository implements NodeRepository {
                 .orElse(NodeId.ROOT.value());
         return new NodeId(biggest + 1);
     }
+
+    Map<NodeId, NodeSnapshot> copyOfState() {
+        return new LinkedHashMap<>(snapshots);
+    }
+
+    void restoreState(Map<NodeId, NodeSnapshot> state) {
+        snapshots.clear();
+        snapshots.putAll(state);
+    }
 }
