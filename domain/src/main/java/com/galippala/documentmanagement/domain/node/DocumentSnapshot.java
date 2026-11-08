@@ -10,7 +10,8 @@ public record DocumentSnapshot(
         DocumentName name,
         DocumentStatus status,
         DocumentContent content,
-        List<PolicyId> policies) {
+        List<PolicyId> policies)
+        implements NodeSnapshot {
 
     public DocumentSnapshot {
         policies = List.copyOf(policies);

@@ -44,6 +44,7 @@ public final class Directory implements Node {
         policies.add(policyId);
     }
 
+    @Override
     public DirectorySnapshot snapshot() {
         return new DirectorySnapshot(id, parentId, name, List.copyOf(policies));
     }

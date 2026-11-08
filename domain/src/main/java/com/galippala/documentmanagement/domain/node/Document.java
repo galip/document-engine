@@ -105,6 +105,7 @@ public final class Document implements Node {
         policies.add(policyId);
     }
 
+    @Override
     public DocumentSnapshot snapshot() {
         return new DocumentSnapshot(id, parentId, name, status, content, List.copyOf(policies));
     }
