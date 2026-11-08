@@ -1,10 +1,8 @@
 package com.galippala.documentmanagement.domain.node;
 
-import com.galippala.documentmanagement.domain.shared.ValueObject;
-
 import java.util.regex.Pattern;
 
-public record DocumentName(String value) implements ValueObject {
+public record DocumentName(String value) implements NodeName {
 
     private static final int MAX_LENGTH = 23;
     private static final Pattern ALLOWED_CHARACTERS = Pattern.compile("[A-Za-z0-9 .]+");
