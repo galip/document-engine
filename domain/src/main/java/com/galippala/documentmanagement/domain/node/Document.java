@@ -1,13 +1,12 @@
 package com.galippala.documentmanagement.domain.node;
 
 import com.galippala.documentmanagement.domain.policy.PolicyId;
-import com.galippala.documentmanagement.domain.shared.AggregateRoot;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-public final class Document implements AggregateRoot {
+public final class Document implements Node {
 
     private final NodeId id;
     private NodeId parentId;
@@ -70,6 +69,7 @@ public final class Document implements AggregateRoot {
         name = newName;
     }
 
+    @Override
     public void moveTo(NodeId newParentId) {
         if (status.isLocked()) {
             throw notAllowed("can't be moved");
@@ -86,6 +86,7 @@ public final class Document implements AggregateRoot {
         }
     }
 
+    @Override
     public void setPolicy(PolicyId policyId) {
         if (status.isLocked()) {
             throw notAllowed("policies can't be set on it");
@@ -93,14 +94,17 @@ public final class Document implements AggregateRoot {
         policies.add(policyId);
     }
 
+    @Override
     public NodeId id() {
         return id;
     }
 
+    @Override
     public NodeId parentId() {
         return parentId;
     }
 
+    @Override
     public DocumentName name() {
         return name;
     }
@@ -113,6 +117,7 @@ public final class Document implements AggregateRoot {
         return content;
     }
 
+    @Override
     public Set<PolicyId> policies() {
         return Collections.unmodifiableSet(policies);
     }

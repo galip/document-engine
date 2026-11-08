@@ -1,13 +1,12 @@
 package com.galippala.documentmanagement.domain.node;
 
 import com.galippala.documentmanagement.domain.policy.PolicyId;
-import com.galippala.documentmanagement.domain.shared.AggregateRoot;
 
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-public final class Directory implements AggregateRoot {
+public final class Directory implements Node {
 
     private final NodeId id;
     private NodeId parentId;
@@ -29,26 +28,32 @@ public final class Directory implements AggregateRoot {
         name = newName;
     }
 
+    @Override
     public void moveTo(NodeId newParentId) {
         parentId = newParentId;
     }
 
+    @Override
     public void setPolicy(PolicyId policyId) {
         policies.add(policyId);
     }
 
+    @Override
     public NodeId id() {
         return id;
     }
 
+    @Override
     public NodeId parentId() {
         return parentId;
     }
 
+    @Override
     public DirectoryName name() {
         return name;
     }
 
+    @Override
     public Set<PolicyId> policies() {
         return Collections.unmodifiableSet(policies);
     }
