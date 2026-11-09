@@ -1,0 +1,42 @@
+package com.galippala.documentmanagement.application;
+
+import com.galippala.documentmanagement.application.command.Command;
+import com.galippala.documentmanagement.application.command.CreateNodeCommand;
+import com.galippala.documentmanagement.domain.node.NodeRepository;
+import com.galippala.documentmanagement.domain.node.OperationGuard;
+import com.galippala.documentmanagement.domain.node.PathResolver;
+import com.galippala.documentmanagement.domain.node.PlacementRules;
+import com.galippala.documentmanagement.domain.policy.PolicyCatalog;
+import com.galippala.documentmanagement.domain.shared.DomainException;
+
+/**
+ * The entry point of the application. It runs each command in its own unit of work and turns a failure into a
+ * {@link CommandResult.Failure}, so one failed command doesn't stop the others.
+ */
+public final class CommandBus {
+
+    private final UnitOfWork unitOfWork;
+    private final CreateNodeHandler createNode;
+
+    public CommandBus(NodeRepository repository, UnitOfWork unitOfWork, PolicyCatalog catalog) {
+        this.unitOfWork = unitOfWork;
+        PathResolver pathResolver = new PathResolver(repository);
+        PlacementRules placementRules = new PlacementRules(repository);
+        OperationGuard guard = new OperationGuard(catalog);
+        this.createNode = new CreateNodeHandler(repository, pathResolver, placementRules, guard);
+    }
+
+    public CommandResult dispatch(Command command) {
+        try {
+            return unitOfWork.execute(() -> handle(command));
+        } catch (DomainException | UseCaseException exception) {
+            return new CommandResult.Failure(exception.getMessage());
+        }
+    }
+
+    private CommandResult handle(Command command) {
+        return switch (command) {
+            case CreateNodeCommand create -> createNode.handle(create);
+        };
+    }
+}
