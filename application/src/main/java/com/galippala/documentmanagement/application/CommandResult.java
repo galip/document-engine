@@ -13,6 +13,8 @@ public sealed interface CommandResult {
 
     record Failure(String message) implements CommandResult {}
 
+    record Content(String content) implements CommandResult {}
+
     record Children(List<Child> children) implements CommandResult {
 
         public Children {

@@ -2,6 +2,7 @@ package com.galippala.documentmanagement.application;
 
 import com.galippala.documentmanagement.application.command.Command;
 import com.galippala.documentmanagement.application.command.CreateNodeCommand;
+import com.galippala.documentmanagement.application.command.GetContentCommand;
 import com.galippala.documentmanagement.application.command.ListCommand;
 import com.galippala.documentmanagement.domain.node.NodeRepository;
 import com.galippala.documentmanagement.domain.node.OperationGuard;
@@ -19,14 +20,17 @@ public final class CommandBus {
     private final UnitOfWork unitOfWork;
     private final CreateNodeHandler createNode;
     private final ListHandler list;
+    private final GetContentHandler getContent;
 
     public CommandBus(NodeRepository repository, UnitOfWork unitOfWork, PolicyCatalog catalog) {
         this.unitOfWork = unitOfWork;
         PathResolver pathResolver = new PathResolver(repository);
         PlacementRules placementRules = new PlacementRules(repository);
         OperationGuard guard = new OperationGuard(catalog);
+        NodeLookup lookup = new NodeLookup(repository);
         this.createNode = new CreateNodeHandler(repository, pathResolver, placementRules, guard);
         this.list = new ListHandler(repository, pathResolver);
+        this.getContent = new GetContentHandler(lookup, guard);
     }
 
     public CommandResult dispatch(Command command) {
@@ -41,6 +45,7 @@ public final class CommandBus {
         return switch (command) {
             case CreateNodeCommand create -> createNode.handle(create);
             case ListCommand listCommand -> list.handle(listCommand);
+            case GetContentCommand getContentCommand -> getContent.handle(getContentCommand);
         };
     }
 }
