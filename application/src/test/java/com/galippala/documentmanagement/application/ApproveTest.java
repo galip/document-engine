@@ -1,0 +1,84 @@
+package com.galippala.documentmanagement.application;
+
+import com.galippala.documentmanagement.application.command.ApproveCommand;
+import com.galippala.documentmanagement.application.command.CreateNodeCommand;
+import com.galippala.documentmanagement.application.command.NodeType;
+import com.galippala.documentmanagement.domain.policy.BusinessHours;
+import com.galippala.documentmanagement.domain.policy.PolicyCatalog;
+import com.galippala.documentmanagement.domain.policy.TimeBasedActionPolicy;
+import com.galippala.documentmanagement.testsupport.FakeNodeRepository;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class ApproveTest {
+
+    private final Clock eveningClock = Clock.fixed(Instant.parse("2026-11-09T20:00:00Z"), ZoneOffset.UTC);
+    private final CommandBus bus = new CommandBus(
+            new FakeNodeRepository(),
+            new PassThroughUnitOfWork(),
+            new PolicyCatalog(List.of(new TimeBasedActionPolicy(BusinessHours.STANDARD, eveningClock))));
+
+    @Test
+    void approveMovesADraftToReview() {
+        createDocument(List.of());
+
+        CommandResult result = bus.dispatch(new ApproveCommand(132));
+
+        assertThat(result).isEqualTo(new CommandResult.Message("Document 132 is now in REVIEW"));
+    }
+
+    @Test
+    void approveMovesAReviewToPublished() {
+        createDocument(List.of());
+        bus.dispatch(new ApproveCommand(132));
+
+        CommandResult result = bus.dispatch(new ApproveCommand(132));
+
+        assertThat(result).isEqualTo(new CommandResult.Message("Document 132 is now in PUBLISHED"));
+    }
+
+    @Test
+    @DisplayName("[LC-1] a PUBLISHED document can't be approved")
+    void aPublishedDocumentCanNotBeApproved() {
+        createDocument(List.of());
+        bus.dispatch(new ApproveCommand(132));
+        bus.dispatch(new ApproveCommand(132));
+
+        CommandResult result = bus.dispatch(new ApproveCommand(132));
+
+        assertThat(result).isEqualTo(new CommandResult.Failure("Document 132 is in PUBLISHED and can't be approved"));
+    }
+
+    @Test
+    @DisplayName("[LC-4] a directory can't be approved")
+    void aDirectoryCanNotBeApproved() {
+        bus.dispatch(new CreateNodeCommand("/", 1, "HR", NodeType.DIRECTORY, List.of()));
+
+        CommandResult result = bus.dispatch(new ApproveCommand(1));
+
+        assertThat(result).isEqualTo(new CommandResult.Failure("Directory 1 is not a document"));
+    }
+
+    @Test
+    @DisplayName("[POL-111-1] outside business hours, a 111 document can't be approved")
+    void aTimeBasedDocumentCanNotBeApprovedOutsideBusinessHours() {
+        createDocument(List.of(111));
+
+        CommandResult result = bus.dispatch(new ApproveCommand(132));
+
+        assertThat(result).isEqualTo(new CommandResult.Failure(
+                "Document 132 has policy 111 and can only be listed outside business hours"));
+    }
+
+    private void createDocument(List<Integer> policies) {
+        bus.dispatch(new CreateNodeCommand("/", 1, "HR", NodeType.DIRECTORY, List.of()));
+        bus.dispatch(new CreateNodeCommand("/HR", 132, "notes", NodeType.FILE, policies));
+    }
+}
