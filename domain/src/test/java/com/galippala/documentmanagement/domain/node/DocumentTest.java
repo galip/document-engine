@@ -227,6 +227,75 @@ class DocumentTest {
     }
 
     @Test
+    void aCopyGetsTheNewIdAndParent() {
+        Document document = publishedDocument();
+
+        Document copy = document.copyAs(new NodeId(133), new NodeId(5));
+
+        assertThat(copy.id()).isEqualTo(new NodeId(133));
+        assertThat(copy.parentId()).isEqualTo(new NodeId(5));
+    }
+
+    @Test
+    void theOriginalStaysWhereItIsAfterACopy() {
+        Document document = publishedDocument();
+
+        document.copyAs(new NodeId(133), new NodeId(5));
+
+        assertThat(document.id()).isEqualTo(new NodeId(132));
+        assertThat(document.parentId()).isEqualTo(new NodeId(2));
+    }
+
+    @Test
+    @DisplayName("[POL-333-3] a copy has the same name, content, status and policies as the original")
+    void aCopyHasTheSameStateAsTheOriginal() {
+        Document document = newDocument();
+        document.setContent(new DocumentContent("some content to copy"));
+        document.setPolicy(new PolicyId(333));
+        document.setPolicy(new PolicyId(222));
+        document.approve();
+        document.approve();
+
+        Document copy = document.copyAs(new NodeId(133), new NodeId(5));
+
+        assertThat(copy.name()).isEqualTo(new DocumentName("notes"));
+        assertThat(copy.content()).isEqualTo(new DocumentContent("some content to copy"));
+        assertThat(copy.status()).isEqualTo(DocumentStatus.PUBLISHED);
+        assertThat(copy.policies()).containsExactly(new PolicyId(333), new PolicyId(222));
+    }
+
+    @Test
+    void aCopyDoesNotShareItsPoliciesWithTheOriginal() {
+        Document document = newDocument();
+        document.setPolicy(new PolicyId(333));
+        Document copy = document.copyAs(new NodeId(133), new NodeId(5));
+
+        copy.setPolicy(new PolicyId(222));
+
+        assertThat(document.policies()).containsExactly(new PolicyId(333));
+    }
+
+    @Test
+    @DisplayName("[POL-333-1] a REVIEW can't be copied, because it can't be moved")
+    void aReviewCanNotBeCopied() {
+        Document document = documentInReview();
+
+        assertThatThrownBy(() -> document.copyAs(new NodeId(133), new NodeId(5)))
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is in REVIEW and can't be moved");
+    }
+
+    @Test
+    @DisplayName("[POL-333-1] a DRAFT can't be copied to root, because it can't be moved there")
+    void aDraftCanNotBeCopiedToRoot() {
+        Document document = newDocument();
+
+        assertThatThrownBy(() -> document.copyAs(new NodeId(133), NodeId.ROOT))
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("A DRAFT document can't be moved to root");
+    }
+
+    @Test
     @DisplayName("[ROOT-2] a PUBLISHED document directly under root can't be made draft")
     void aPublishedDocumentUnderRootCanNotBeMadeDraft() {
         Document document = publishedDocument();

@@ -82,13 +82,17 @@ public final class Document implements Node {
 
     @Override
     public void moveTo(NodeId newParentId) {
-        if (status.isLocked()) {
-            throw notAllowed("can't be moved");
-        }
-        if (status == DocumentStatus.DRAFT && NodeId.ROOT.equals(newParentId)) {
-            throw new OperationNotAllowedException("A DRAFT document can't be moved to root");
-        }
+        checkCanBeMovedTo(newParentId);
         parentId = newParentId;
+    }
+
+    /**
+     * Creates a copy of this document with the given id under the given parent. The original doesn't change. A copy
+     * replaces a move, so the same checks as a move are done first.
+     */
+    public Document copyAs(NodeId newId, NodeId newParentId) {
+        checkCanBeMovedTo(newParentId);
+        return new Document(newId, newParentId, name, status, content, new LinkedHashSet<>(policies));
     }
 
     public void checkCanBeDeleted() {
@@ -146,6 +150,15 @@ public final class Document implements Node {
     @Override
     public int hashCode() {
         return id.hashCode();
+    }
+
+    private void checkCanBeMovedTo(NodeId newParentId) {
+        if (status.isLocked()) {
+            throw notAllowed("can't be moved");
+        }
+        if (status == DocumentStatus.DRAFT && NodeId.ROOT.equals(newParentId)) {
+            throw new OperationNotAllowedException("A DRAFT document can't be moved to root");
+        }
     }
 
     private OperationNotAllowedException notAllowed(String reason) {
