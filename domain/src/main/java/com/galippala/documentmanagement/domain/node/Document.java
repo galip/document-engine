@@ -101,6 +101,12 @@ public final class Document implements Node {
         }
     }
 
+    public void checkCanBeMoved() {
+        if (status.isLocked()) {
+            throw notAllowed("can't be moved");
+        }
+    }
+
     @Override
     public void setPolicy(PolicyId policyId) {
         if (status.isLocked()) {
@@ -153,9 +159,7 @@ public final class Document implements Node {
     }
 
     private void checkCanBeMovedTo(NodeId newParentId) {
-        if (status.isLocked()) {
-            throw notAllowed("can't be moved");
-        }
+        checkCanBeMoved();
         if (status == DocumentStatus.DRAFT && NodeId.ROOT.equals(newParentId)) {
             throw new OperationNotAllowedException("A DRAFT document can't be moved to root");
         }

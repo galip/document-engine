@@ -325,6 +325,19 @@ class DocumentTest {
     }
 
     @Test
+    void aDraftCanBeMovedWithItsDirectory() {
+        assertThatCode(newDocument()::checkCanBeMoved).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("[LC-5] a REVIEW document can't be moved with its directory")
+    void aReviewCanNotBeMovedWithItsDirectory() {
+        assertThatThrownBy(documentInReview()::checkCanBeMoved)
+                .isInstanceOf(OperationNotAllowedException.class)
+                .hasMessage("Document 132 is in REVIEW and can't be moved");
+    }
+
+    @Test
     void aPolicyCanBeSetOnADraft() {
         Document document = newDocument();
 
