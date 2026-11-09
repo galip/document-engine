@@ -14,10 +14,7 @@ public record NodePath(List<DirectoryName> segments) implements ValueObject {
     }
 
     public static NodePath parse(String value) {
-        Objects.requireNonNull(value, "value");
-        if (!value.startsWith("/")) {
-            throw new InvalidNodePathException("Path must start with \"/\": \"" + value + "\"");
-        }
+        requireAbsolute(value);
         if (value.equals("/")) {
             return new NodePath(List.of());
         }
@@ -30,6 +27,13 @@ public record NodePath(List<DirectoryName> segments) implements ValueObject {
                 .map(DirectoryName::new)
                 .toList();
         return new NodePath(segments);
+    }
+
+    static void requireAbsolute(String value) {
+        Objects.requireNonNull(value, "value");
+        if (!value.startsWith("/")) {
+            throw new InvalidNodePathException("Path must start with \"/\": \"" + value + "\"");
+        }
     }
 
     public boolean isRoot() {
