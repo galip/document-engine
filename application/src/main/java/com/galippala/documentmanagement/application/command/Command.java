@@ -11,4 +11,5 @@ public sealed interface Command
                 ApproveCommand,
                 RejectCommand,
                 MakeDraftCommand,
-                RenameCommand {}
+                RenameCommand,
+                SetPolicyCommand {}
