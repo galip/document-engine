@@ -20,7 +20,6 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.not;
 
 class SubtreeInspectorTest {
 
@@ -138,7 +137,9 @@ class SubtreeInspectorTest {
     @Test
     @DisplayName("[CMD-MOVE-2] a directory can't be moved into itself")
     void aDirectoryCanNotBeMovedIntoItself() {
-        assertThatThrownBy(() -> inspector.checkCanBeMoved(hr, hr.id()))
+        NodeId newParentId = hr.id();
+
+        assertThatThrownBy(() -> inspector.checkCanBeMoved(hr, newParentId))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Directory 1 can't be moved into itself or a directory inside it");
     }
@@ -146,7 +147,9 @@ class SubtreeInspectorTest {
     @Test
     @DisplayName("[CMD-MOVE-2] a directory can't be moved into a directory inside it")
     void aDirectoryCanNotBeMovedIntoADirectoryInsideIt() {
-        assertThatThrownBy(() -> inspector.checkCanBeMoved(hr, education.id()))
+        NodeId newParentId = education.id();
+
+        assertThatThrownBy(() -> inspector.checkCanBeMoved(hr, newParentId))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Directory 1 can't be moved into itself or a directory inside it");
     }

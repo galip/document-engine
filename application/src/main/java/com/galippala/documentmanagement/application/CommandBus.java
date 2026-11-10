@@ -24,6 +24,7 @@ import com.galippala.documentmanagement.domain.shared.DomainException;
  * The entry point of the application. It runs each command in its own unit of work and turns a failure into a
  * {@link CommandResult.Failure}, so one failed command doesn't stop the others.
  */
+@SuppressWarnings("java:S6539") // The bus has to know every command and its handler; the sealed switch checks this.
 public final class CommandBus {
 
     private final UnitOfWork unitOfWork;

@@ -17,6 +17,7 @@ import java.util.List;
 
 public final class DocumentManagementApplication {
 
+    @SuppressWarnings("java:S106") // A command-line tool prints its usage message to standard error, not to a log.
     public static void main(String[] args) throws IOException {
         if (args.length != 2) {
             System.err.println("Usage: java -jar document-management.jar <input file> <output file>");

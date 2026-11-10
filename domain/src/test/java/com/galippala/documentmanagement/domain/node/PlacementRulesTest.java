@@ -33,8 +33,10 @@ class PlacementRulesTest {
     @Test
     void aDirectoryCanNotHaveMoreThan10Children() {
         addDirectories(new NodeId(1), 10);
+        NodeId parentId = new NodeId(1);
+        DocumentName name = new DocumentName("notes");
 
-        assertThatThrownBy(() -> rules.checkCanAdd(new NodeId(1), new DocumentName("notes")))
+        assertThatThrownBy(() -> rules.checkCanAdd(parentId, name))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Directory 1 already has 10 children");
     }
@@ -43,8 +45,9 @@ class PlacementRulesTest {
     @DisplayName("[CAP-1] root can't have more than 10 children either")
     void rootCanNotHaveMoreThan10Children() {
         addDirectories(NodeId.ROOT, 10);
+        DirectoryName name = new DirectoryName("IT");
 
-        assertThatThrownBy(() -> rules.checkCanAdd(NodeId.ROOT, new DirectoryName("IT")))
+        assertThatThrownBy(() -> rules.checkCanAdd(NodeId.ROOT, name))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Root already has 10 children");
     }
@@ -63,8 +66,10 @@ class PlacementRulesTest {
     @DisplayName("[NAME-1] two nodes in the same directory can't have the same name")
     void aNameCanBeUsedOnlyOnceInADirectory() {
         add(document(132, 1, "notes"));
+        NodeId parentId = new NodeId(1);
+        DocumentName name = new DocumentName("notes");
 
-        assertThatThrownBy(() -> rules.checkCanAdd(new NodeId(1), new DocumentName("notes")))
+        assertThatThrownBy(() -> rules.checkCanAdd(parentId, name))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Directory 1 already has a node named \"notes\"");
     }
@@ -73,8 +78,10 @@ class PlacementRulesTest {
     @DisplayName("[NAME-1] a directory and a document in the same directory can't have the same name")
     void aDirectoryAndADocumentCanNotHaveTheSameName() {
         add(document(132, 1, "notes"));
+        NodeId parentId = new NodeId(1);
+        DirectoryName name = new DirectoryName("notes");
 
-        assertThatThrownBy(() -> rules.checkCanAdd(new NodeId(1), new DirectoryName("notes")))
+        assertThatThrownBy(() -> rules.checkCanAdd(parentId, name))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Directory 1 already has a node named \"notes\"");
     }
@@ -102,8 +109,9 @@ class PlacementRulesTest {
         Document document = document(132, 1, "notes");
         add(document);
         add(document(133, 1, "summary"));
+        DocumentName newName = new DocumentName("summary");
 
-        assertThatThrownBy(() -> rules.checkCanRename(document, new DocumentName("summary")))
+        assertThatThrownBy(() -> rules.checkCanRename(document, newName))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Directory 1 already has a node named \"summary\"");
     }

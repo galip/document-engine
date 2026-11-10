@@ -47,8 +47,9 @@ class PathResolverTest {
     @Test
     void aMissingDirectoryCanNotBeResolved() {
         add(directory(1, NodeId.ROOT, "HR"));
+        NodePath path = NodePath.parse("/HR/education");
 
-        assertThatThrownBy(() -> resolver.resolveDirectory(NodePath.parse("/HR/education")))
+        assertThatThrownBy(() -> resolver.resolveDirectory(path))
                 .isInstanceOf(NodeNotFoundException.class)
                 .hasMessage("Path \"/HR/education\" doesn't exist");
     }
@@ -57,8 +58,9 @@ class PathResolverTest {
     @DisplayName("[PATH-2] names in a path are case-sensitive")
     void namesAreCaseSensitive() {
         add(directory(1, NodeId.ROOT, "HR"));
+        NodePath path = NodePath.parse("/hr");
 
-        assertThatThrownBy(() -> resolver.resolveDirectory(NodePath.parse("/hr")))
+        assertThatThrownBy(() -> resolver.resolveDirectory(path))
                 .isInstanceOf(NodeNotFoundException.class)
                 .hasMessage("Path \"/hr\" doesn't exist");
     }
@@ -68,8 +70,9 @@ class PathResolverTest {
     void aDocumentIsNotADirectory() {
         add(directory(1, NodeId.ROOT, "HR"));
         add(Document.create(new NodeId(132), new NodeId(1), new DocumentName("notes")));
+        NodePath path = NodePath.parse("/HR/notes");
 
-        assertThatThrownBy(() -> resolver.resolveDirectory(NodePath.parse("/HR/notes")))
+        assertThatThrownBy(() -> resolver.resolveDirectory(path))
                 .isInstanceOf(InvalidNodePathException.class)
                 .hasMessage("Path \"/HR/notes\" is not a directory");
     }

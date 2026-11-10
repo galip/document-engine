@@ -40,7 +40,10 @@ class DocumentTest {
     @Test
     @DisplayName("[ROOT-1] a document can't be created directly under root")
     void canNotBeCreatedDirectlyUnderRoot() {
-        assertThatThrownBy(() -> Document.create(new NodeId(132), NodeId.ROOT, new DocumentName("notes")))
+        NodeId id = new NodeId(132);
+        DocumentName name = new DocumentName("notes");
+
+        assertThatThrownBy(() -> Document.create(id, NodeId.ROOT, name))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Documents can't be created directly under root");
     }
@@ -143,8 +146,9 @@ class DocumentTest {
     @DisplayName("[LC-3] the content of a REVIEW document can't be changed")
     void contentOfAReviewCanNotBeChanged() {
         Document document = documentInReview();
+        DocumentContent newContent = new DocumentContent("new content");
 
-        assertThatThrownBy(() -> document.setContent(new DocumentContent("new content")))
+        assertThatThrownBy(() -> document.setContent(newContent))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Document 132 is in REVIEW and its content can't be changed");
         assertThat(document.content().value()).isEmpty();
@@ -153,8 +157,9 @@ class DocumentTest {
     @Test
     void contentOfAPublishedDocumentCanNotBeChanged() {
         Document document = publishedDocument();
+        DocumentContent newContent = new DocumentContent("new content");
 
-        assertThatThrownBy(() -> document.setContent(new DocumentContent("new content")))
+        assertThatThrownBy(() -> document.setContent(newContent))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Document 132 is in PUBLISHED and its content can't be changed");
         assertThat(document.content().value()).isEmpty();
@@ -181,8 +186,9 @@ class DocumentTest {
     @Test
     void aReviewCanNotBeRenamed() {
         Document document = documentInReview();
+        DocumentName newName = new DocumentName("summary");
 
-        assertThatThrownBy(() -> document.rename(new DocumentName("summary")))
+        assertThatThrownBy(() -> document.rename(newName))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Document 132 is in REVIEW and can't be renamed");
         assertThat(document.name()).isEqualTo(new DocumentName("notes"));
@@ -200,8 +206,9 @@ class DocumentTest {
     @Test
     void aReviewCanNotBeMoved() {
         Document document = documentInReview();
+        NodeId newParentId = new NodeId(5);
 
-        assertThatThrownBy(() -> document.moveTo(new NodeId(5)))
+        assertThatThrownBy(() -> document.moveTo(newParentId))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Document 132 is in REVIEW and can't be moved");
         assertThat(document.parentId()).isEqualTo(new NodeId(2));
@@ -279,8 +286,10 @@ class DocumentTest {
     @DisplayName("[POL-333-1] a REVIEW can't be copied, because it can't be moved")
     void aReviewCanNotBeCopied() {
         Document document = documentInReview();
+        NodeId newId = new NodeId(133);
+        NodeId newParentId = new NodeId(5);
 
-        assertThatThrownBy(() -> document.copyAs(new NodeId(133), new NodeId(5)))
+        assertThatThrownBy(() -> document.copyAs(newId, newParentId))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Document 132 is in REVIEW and can't be moved");
     }
@@ -289,8 +298,9 @@ class DocumentTest {
     @DisplayName("[POL-333-1] a DRAFT can't be copied to root, because it can't be moved there")
     void aDraftCanNotBeCopiedToRoot() {
         Document document = newDocument();
+        NodeId newId = new NodeId(133);
 
-        assertThatThrownBy(() -> document.copyAs(new NodeId(133), NodeId.ROOT))
+        assertThatThrownBy(() -> document.copyAs(newId, NodeId.ROOT))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("A DRAFT document can't be moved to root");
     }
@@ -358,8 +368,9 @@ class DocumentTest {
     @Test
     void aPolicyCanNotBeSetOnAReview() {
         Document document = documentInReview();
+        PolicyId policyId = new PolicyId(222);
 
-        assertThatThrownBy(() -> document.setPolicy(new PolicyId(222)))
+        assertThatThrownBy(() -> document.setPolicy(policyId))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Document 132 is in REVIEW and policies can't be set on it");
         assertThat(document.policies()).isEmpty();
@@ -412,8 +423,9 @@ class DocumentTest {
     @Test
     void policiesCanNotBeChangedFromOutside() {
         Set<PolicyId> policies = newDocument().policies();
+        PolicyId policyId = new PolicyId(222);
 
-        assertThatThrownBy(() -> policies.add(new PolicyId(222))).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> policies.add(policyId)).isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test

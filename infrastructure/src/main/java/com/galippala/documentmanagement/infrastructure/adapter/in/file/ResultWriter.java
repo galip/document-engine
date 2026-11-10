@@ -5,29 +5,34 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.util.List;
+
 final class ResultWriter {
+
+    private static final String RESULT = "result";
+    private static final String MESSAGE = "message";
 
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     String write(CommandResult result) {
         ObjectNode line = jsonMapper.createObjectNode();
         switch (result) {
-            case CommandResult.Message message -> {
-                line.put("result", true);
-                line.put("message", message.text());
+            case CommandResult.Message(String text) -> {
+                line.put(RESULT, true);
+                line.put(MESSAGE, text);
             }
-            case CommandResult.Failure failure -> {
-                line.put("result", false);
-                line.put("message", failure.message());
+            case CommandResult.Failure(String message) -> {
+                line.put(RESULT, false);
+                line.put(MESSAGE, message);
             }
-            case CommandResult.Content content -> {
-                line.put("result", true);
-                line.putObject("message").put("content", content.content());
+            case CommandResult.Content(String content) -> {
+                line.put(RESULT, true);
+                line.putObject(MESSAGE).put("content", content);
             }
-            case CommandResult.Children children -> {
-                line.put("result", true);
-                ArrayNode array = line.putObject("message").putArray("children");
-                for (CommandResult.Child child : children.children()) {
+            case CommandResult.Children(List<CommandResult.Child> children) -> {
+                line.put(RESULT, true);
+                ArrayNode array = line.putObject(MESSAGE).putArray("children");
+                for (CommandResult.Child child : children) {
                     ObjectNode item = array.addObject();
                     item.put("id", child.id());
                     item.put("name", child.name());

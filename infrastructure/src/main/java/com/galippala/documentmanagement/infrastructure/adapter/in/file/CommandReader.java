@@ -19,14 +19,16 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.StreamSupport;
 
 /**
  * Turns one line of the input file into a command. Field names without quotes and anything after the first JSON object
  * are accepted, so the example lines of the spec can be used as they are.
  */
 public final class CommandReader {
+
+    private static final String DOCUMENT_ID = "documentId";
 
     private final JsonMapper jsonMapper = JsonMapper.builder()
             .enable(JsonReadFeature.ALLOW_UNQUOTED_PROPERTY_NAMES)
@@ -40,15 +42,15 @@ public final class CommandReader {
         return switch (command) {
             case "create" -> create(payload);
             case "list" -> new ListCommand(string(payload, "path"));
-            case "get-content" -> new GetContentCommand(id(payload, "documentId"));
-            case "set-content" -> new SetContentCommand(id(payload, "documentId"), string(payload, "content"));
-            case "delete" -> new DeleteCommand(id(payload, "documentId"));
-            case "set-policy" -> new SetPolicyCommand(id(payload, "documentId"), integer(payload, "policyId"));
+            case "get-content" -> new GetContentCommand(id(payload, DOCUMENT_ID));
+            case "set-content" -> new SetContentCommand(id(payload, DOCUMENT_ID), string(payload, "content"));
+            case "delete" -> new DeleteCommand(id(payload, DOCUMENT_ID));
+            case "set-policy" -> new SetPolicyCommand(id(payload, DOCUMENT_ID), integer(payload, "policyId"));
             case "move" -> new MoveCommand(string(payload, "from"), string(payload, "to"));
-            case "approve" -> new ApproveCommand(id(payload, "documentId"));
-            case "reject" -> new RejectCommand(id(payload, "documentId"));
-            case "make-draft" -> new MakeDraftCommand(id(payload, "documentId"));
-            case "rename" -> new RenameCommand(id(payload, "documentId"), string(payload, "name"));
+            case "approve" -> new ApproveCommand(id(payload, DOCUMENT_ID));
+            case "reject" -> new RejectCommand(id(payload, DOCUMENT_ID));
+            case "make-draft" -> new MakeDraftCommand(id(payload, DOCUMENT_ID));
+            case "rename" -> new RenameCommand(id(payload, DOCUMENT_ID), string(payload, "name"));
             default -> throw new InvalidCommandException("Unknown command: " + command);
         };
     }
@@ -57,7 +59,7 @@ public final class CommandReader {
         JsonNode root;
         try {
             root = jsonMapper.readTree(line);
-        } catch (JacksonException exception) {
+        } catch (JacksonException _) {
             throw invalid("the line is not valid JSON");
         }
         if (!root.isObject()) {
@@ -96,7 +98,7 @@ public final class CommandReader {
         JsonNode value = field(node, name);
         try {
             return value.stringValue();
-        } catch (JacksonException exception) {
+        } catch (JacksonException _) {
             throw invalid("\"" + name + "\" must be a string");
         }
     }
@@ -105,7 +107,7 @@ public final class CommandReader {
         JsonNode value = field(node, name);
         try {
             return value.longValue();
-        } catch (JacksonException exception) {
+        } catch (JacksonException _) {
             throw invalid("\"" + name + "\" must be a whole number");
         }
     }
@@ -114,17 +116,15 @@ public final class CommandReader {
         JsonNode value = field(node, name);
         try {
             return value.intValue();
-        } catch (JacksonException exception) {
+        } catch (JacksonException _) {
             throw invalid("\"" + name + "\" must be a whole number");
         }
     }
 
     private static List<Integer> integers(JsonNode node, String name) {
-        List<Integer> numbers = new ArrayList<>();
-        for (JsonNode element : field(node, name)) {
-            numbers.add(element.intValue());
-        }
-        return numbers;
+        return StreamSupport.stream(field(node, name).spliterator(), false)
+                .map(JsonNode::intValue)
+                .toList();
     }
 
     private static InvalidCommandException invalid(String reason) {

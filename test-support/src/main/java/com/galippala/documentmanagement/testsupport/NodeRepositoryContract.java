@@ -22,6 +22,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 public abstract class NodeRepositoryContract {
 
+    private static final String EDUCATION = "education";
+    private static final String TRAINING = "training";
+    private static final String NOTES = "notes";
+    private static final String CONTENT = "some content to save";
+
     private NodeRepository repository;
 
     protected abstract NodeRepository createEmptyRepository();
@@ -33,7 +38,7 @@ public abstract class NodeRepositoryContract {
 
     @Test
     public void findsASavedDirectory() {
-        Directory directory = directory(2, 1, "education");
+        Directory directory = directory(2, 1, EDUCATION);
 
         repository.save(directory);
 
@@ -43,8 +48,8 @@ public abstract class NodeRepositoryContract {
 
     @Test
     public void findsASavedDocument() {
-        Document document = document(132, 2, "notes");
-        document.setContent(new DocumentContent("some content to save"));
+        Document document = document(132, 2, NOTES);
+        document.setContent(new DocumentContent(CONTENT));
         document.approve();
 
         repository.save(document);
@@ -60,7 +65,7 @@ public abstract class NodeRepositoryContract {
 
     @Test
     public void knowsWhetherAnIdIsInUse() {
-        repository.save(directory(2, 1, "education"));
+        repository.save(directory(2, 1, EDUCATION));
 
         assertThat(repository.existsById(new NodeId(2))).isTrue();
         assertThat(repository.existsById(new NodeId(3))).isFalse();
@@ -68,10 +73,10 @@ public abstract class NodeRepositoryContract {
 
     @Test
     public void aChangeToAFoundNodeIsNotStoredUntilTheNodeIsSaved() {
-        repository.save(document(132, 2, "notes"));
+        repository.save(document(132, 2, NOTES));
         Document found = (Document) repository.findById(new NodeId(132)).orElseThrow();
 
-        found.setContent(new DocumentContent("some content to save"));
+        found.setContent(new DocumentContent(CONTENT));
 
         Document foundAgain = (Document) repository.findById(new NodeId(132)).orElseThrow();
         assertThat(foundAgain.content().value()).isEmpty();
@@ -79,19 +84,19 @@ public abstract class NodeRepositoryContract {
 
     @Test
     public void savingAFoundNodeStoresItsChanges() {
-        repository.save(document(132, 2, "notes"));
+        repository.save(document(132, 2, NOTES));
         Document found = (Document) repository.findById(new NodeId(132)).orElseThrow();
-        found.setContent(new DocumentContent("some content to save"));
+        found.setContent(new DocumentContent(CONTENT));
 
         repository.save(found);
 
         Document foundAgain = (Document) repository.findById(new NodeId(132)).orElseThrow();
-        assertThat(foundAgain.content()).isEqualTo(new DocumentContent("some content to save"));
+        assertThat(foundAgain.content()).isEqualTo(new DocumentContent(CONTENT));
     }
 
     @Test
     public void deletesANode() {
-        repository.save(directory(2, 1, "education"));
+        repository.save(directory(2, 1, EDUCATION));
 
         repository.delete(new NodeId(2));
 
@@ -102,9 +107,9 @@ public abstract class NodeRepositoryContract {
     @Test
     @DisplayName("[CMD-LIST-2] children are found in the order they were added")
     public void findsChildrenInTheOrderTheyWereAdded() {
-        repository.save(directory(3, 1, "training"));
-        repository.save(document(4, 1, "notes"));
-        repository.save(directory(2, 1, "education"));
+        repository.save(directory(3, 1, TRAINING));
+        repository.save(document(4, 1, NOTES));
+        repository.save(directory(2, 1, EDUCATION));
         repository.save(directory(5, 9, "other"));
         repository.save(directory(6, 2, "grandchild"));
 
@@ -115,8 +120,8 @@ public abstract class NodeRepositoryContract {
     @Test
     @DisplayName("[CMD-LIST-2] a moved node goes to the end of its new parent's children")
     public void aMovedNodeGoesToTheEndOfItsNewParentsChildren() {
-        repository.save(directory(2, 1, "education"));
-        repository.save(directory(3, 1, "training"));
+        repository.save(directory(2, 1, EDUCATION));
+        repository.save(directory(3, 1, TRAINING));
         repository.save(directory(4, 9, "archive"));
         Node moved = repository.findById(new NodeId(2)).orElseThrow();
         moved.moveTo(new NodeId(9));
@@ -131,8 +136,8 @@ public abstract class NodeRepositoryContract {
     @Test
     @DisplayName("[CMD-LIST-2] a renamed node keeps its place among its parent's children")
     public void aRenamedNodeKeepsItsPlace() {
-        repository.save(directory(2, 1, "education"));
-        repository.save(directory(3, 1, "training"));
+        repository.save(directory(2, 1, EDUCATION));
+        repository.save(directory(3, 1, TRAINING));
         Directory renamed = (Directory) repository.findById(new NodeId(2)).orElseThrow();
         renamed.rename(new DirectoryName("courses"));
 
@@ -150,9 +155,9 @@ public abstract class NodeRepositoryContract {
     @Test
     @DisplayName("[POL-333-2] a new id is the biggest id in use plus one")
     public void aNewIdIsTheBiggestIdInUsePlusOne() {
-        repository.save(directory(2, 1, "education"));
-        repository.save(document(132, 2, "notes"));
-        repository.save(directory(7, 1, "training"));
+        repository.save(directory(2, 1, EDUCATION));
+        repository.save(document(132, 2, NOTES));
+        repository.save(directory(7, 1, TRAINING));
 
         assertThat(repository.nextId()).isEqualTo(new NodeId(133));
     }

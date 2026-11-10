@@ -84,8 +84,9 @@ class OperationGuardTest {
     @DisplayName("[CMD-POLICY-1] a policy for documents only can't be set on a directory")
     void aPolicyForDocumentsOnlyCanNotBeSetOnADirectory() {
         Directory directory = directory();
+        PolicyId policyId = new PolicyId(333);
 
-        assertThatThrownBy(() -> guard.checkCanBeSetOn(directory, new PolicyId(333)))
+        assertThatThrownBy(() -> guard.checkCanBeSetOn(directory, policyId))
                 .isInstanceOf(OperationNotAllowedException.class)
                 .hasMessage("Policy 333 can't be set on directories");
     }
@@ -94,8 +95,9 @@ class OperationGuardTest {
     @DisplayName("[CMD-POLICY-1] an unknown policy can't be set")
     void anUnknownPolicyCanNotBeSet() {
         Document document = document();
+        PolicyId policyId = new PolicyId(444);
 
-        assertThatThrownBy(() -> guard.checkCanBeSetOn(document, new PolicyId(444)))
+        assertThatThrownBy(() -> guard.checkCanBeSetOn(document, policyId))
                 .isInstanceOf(UnknownPolicyException.class)
                 .hasMessage("Unknown policy: 444");
     }

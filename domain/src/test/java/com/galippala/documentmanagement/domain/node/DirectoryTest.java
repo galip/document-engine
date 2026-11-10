@@ -75,8 +75,9 @@ class DirectoryTest {
     @Test
     void policiesCanNotBeChangedFromOutside() {
         Set<PolicyId> policies = newDirectory().policies();
+        PolicyId policyId = new PolicyId(222);
 
-        assertThatThrownBy(() -> policies.add(new PolicyId(222))).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> policies.add(policyId)).isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test

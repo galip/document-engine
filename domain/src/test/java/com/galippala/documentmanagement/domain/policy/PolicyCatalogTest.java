@@ -21,7 +21,9 @@ class PolicyCatalogTest {
     @Test
     @DisplayName("[CMD-POLICY-1] an unknown policy id is rejected")
     void rejectsAnUnknownPolicyId() {
-        assertThatThrownBy(() -> catalog.find(new PolicyId(444)))
+        PolicyId unknownId = new PolicyId(444);
+
+        assertThatThrownBy(() -> catalog.find(unknownId))
                 .isInstanceOf(UnknownPolicyException.class)
                 .hasMessage("Unknown policy: 444");
     }

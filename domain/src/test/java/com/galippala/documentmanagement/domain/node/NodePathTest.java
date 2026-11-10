@@ -88,8 +88,10 @@ class NodePathTest {
     @Test
     void segmentsCanNotBeChanged() {
         NodePath path = new NodePath(new ArrayList<>(List.of(new DirectoryName("HR"))));
+        List<DirectoryName> segments = path.segments();
+        DirectoryName education = new DirectoryName("education");
 
-        assertThatThrownBy(() -> path.segments().add(new DirectoryName("education")))
+        assertThatThrownBy(() -> segments.add(education))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
