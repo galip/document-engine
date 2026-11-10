@@ -1,8 +1,7 @@
 # Assumptions
 
 This file lists the edge cases, limits and rules that are not obvious, with the decision made for each of them.
-I will keep updating this file while
-coding, when I find new edge cases.
+How to build and run the app is in [RUNNING.md](RUNNING.md).
 
 Each item has a short code like `ROOT-2`. Some tests use these codes, so it is easy to see which test checks which
 assumption.
@@ -22,12 +21,15 @@ assumption.
 - **IO-3:** A failed command returns `{"result":false,"message":"..."}`. The message is always a string, also for `list`
   and `get-content`. Unknown commands, missing fields and wrong field types return an error in the same format.
 - **IO-4:** A command is all or nothing. If it fails, nothing is changed.
+- **IO-5:** If a command breaks more than one rule, only the first one is reported. The policies of a node are checked
+  before the status of a document.
 
 ## 3. IDs and paths
 
 - **ID-1:** IDs given in commands must be positive and unique in the whole system. Creating a node with an id that
   already exists returns an error.
 - **ID-2:** Root has the id `0`. It can't be deleted, moved or renamed.
+- **ID-3:** The id of a deleted node can be used again.
 - **PATH-1:** Paths are absolute and start with `/`. A trailing `/` is ignored, so `/HR/` and `/HR` are the same path.
   Empty parts (`//`), `.` and `..` are not allowed.
 - **PATH-2:** Names are case-sensitive. `HR` and `hr` are different names.
@@ -119,7 +121,7 @@ Root is only for directories and published documents.
 - **POL-111-2:** 09:00 is inside business hours, 18:00 is outside. Local time is used. The rule is the same every day,
   including weekends. The current time comes from an injected `Clock`, so tests can control it.
 - **POL-111-3:** Outside business hours, a directory can't be deleted or moved if it contains a document with policy
-    111.
+  111.
 
 ### 222 - Undeletable node policy
 
@@ -138,25 +140,18 @@ Root is only for directories and published documents.
 
 ## 9. Architecture
 
-The details will be added while the code is written. The main decisions are:
-
 - Java 25 and Maven, no framework. The domain code only depends on the JDK.
-- Ports and adapters (hexagonal). The domain defines the repository interface and the infrastructure implements it.
-- The project is split into five Maven modules: four for the production code (`domain`, `application`, `infrastructure`
-  and `bootstrap`) and `test-support` for test code shared between modules. This is a deliberate choice. A module can
-  only use the modules and libraries listed in its own `pom.xml`, so the compiler enforces the dependency direction. For
-  example, the domain can't use Jackson, SLF4J or any infrastructure class, because they are not on its classpath. I
-  could check the same rule with an architecture test in a single module, but I wanted the compiler to guarantee it and
-  the layers to be visible from the project structure.
+- Ports and adapters (hexagonal), with five Maven modules: `domain`, `application`, `infrastructure`, `bootstrap` and
+  `test-support`. A module can only use the modules in its own `pom.xml`, so the compiler keeps the dependency
+  direction.
+- Each node (directory or document) is its own aggregate. Rules about more than one node are in domain services.
+- Data is kept in memory, so every run starts with an empty root. Commands run one by one in a single thread.
 
-  I didn't create a module for every adapter. A new module is only added when it brings its own dependencies. For
-  example, a database adapter with a JDBC driver would get its own module, and only `bootstrap` would need to change to
-  use it.
-- Each node (directory or document) is its own aggregate and refers to its parent by id. Rules about the whole tree are
-  in domain services: unique names, capacity, root rules and checking a subtree before delete or move.
+## 10. Tests
 
-  I also thought about making the whole tree one aggregate. That makes these rules easier to keep, but every command
-  would have to load the whole tree, and this doesn't work well with a real database.
-- Data is kept in memory, so every run starts with an empty root. The repository is behind an interface, so a database
-  can be added later without changing the domain.
-- Commands run one by one in a single thread.
+- The code was written test first. The whole app is tested with a walkthrough scenario
+  (`ApplicationAcceptanceTest`).
+- The real repository and the fake one used in tests pass the same contract test, so they behave the same way.
+- There are no mocks. Tests use real objects, fakes and a fixed clock.
+- A test has a `@DisplayName` only when it checks an assumption from this file, or when its input doesn't fit in the
+  method name.
