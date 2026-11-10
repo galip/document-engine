@@ -5,6 +5,7 @@ import com.galippala.documentmanagement.application.command.Command;
 import com.galippala.documentmanagement.application.command.CreateNodeCommand;
 import com.galippala.documentmanagement.application.command.GetContentCommand;
 import com.galippala.documentmanagement.application.command.ListCommand;
+import com.galippala.documentmanagement.application.command.MakeDraftCommand;
 import com.galippala.documentmanagement.application.command.RejectCommand;
 import com.galippala.documentmanagement.application.command.SetContentCommand;
 import com.galippala.documentmanagement.domain.node.NodeRepository;
@@ -27,6 +28,7 @@ public final class CommandBus {
     private final SetContentHandler setContent;
     private final ApproveHandler approve;
     private final RejectHandler reject;
+    private final MakeDraftHandler makeDraft;
 
     public CommandBus(NodeRepository repository, UnitOfWork unitOfWork, PolicyCatalog catalog) {
         this.unitOfWork = unitOfWork;
@@ -40,6 +42,7 @@ public final class CommandBus {
         this.setContent = new SetContentHandler(repository, lookup, guard);
         this.approve = new ApproveHandler(repository, lookup, guard);
         this.reject = new RejectHandler(repository, lookup, guard);
+        this.makeDraft = new MakeDraftHandler(repository, lookup, guard);
     }
 
     public CommandResult dispatch(Command command) {
@@ -58,6 +61,7 @@ public final class CommandBus {
             case SetContentCommand setContentCommand -> setContent.handle(setContentCommand);
             case ApproveCommand approveCommand -> approve.handle(approveCommand);
             case RejectCommand rejectCommand -> reject.handle(rejectCommand);
+            case MakeDraftCommand makeDraftCommand -> makeDraft.handle(makeDraftCommand);
         };
     }
 }
