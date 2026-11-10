@@ -19,10 +19,6 @@
             <groupId>com.galippala</groupId>
             <artifactId>document-management-domain</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-api</artifactId>
-        </dependency>
 
         <dependency>
             <groupId>com.galippala</groupId>
