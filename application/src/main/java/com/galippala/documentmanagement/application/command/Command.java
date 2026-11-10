@@ -12,4 +12,5 @@ public sealed interface Command
                 RejectCommand,
                 MakeDraftCommand,
                 RenameCommand,
-                SetPolicyCommand {}
+                SetPolicyCommand,
+                DeleteCommand {}

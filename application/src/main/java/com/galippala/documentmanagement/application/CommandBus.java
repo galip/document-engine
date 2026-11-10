@@ -3,6 +3,7 @@ package com.galippala.documentmanagement.application;
 import com.galippala.documentmanagement.application.command.ApproveCommand;
 import com.galippala.documentmanagement.application.command.Command;
 import com.galippala.documentmanagement.application.command.CreateNodeCommand;
+import com.galippala.documentmanagement.application.command.DeleteCommand;
 import com.galippala.documentmanagement.application.command.GetContentCommand;
 import com.galippala.documentmanagement.application.command.ListCommand;
 import com.galippala.documentmanagement.application.command.MakeDraftCommand;
@@ -14,6 +15,7 @@ import com.galippala.documentmanagement.domain.node.NodeRepository;
 import com.galippala.documentmanagement.domain.node.OperationGuard;
 import com.galippala.documentmanagement.domain.node.PathResolver;
 import com.galippala.documentmanagement.domain.node.PlacementRules;
+import com.galippala.documentmanagement.domain.node.SubtreeInspector;
 import com.galippala.documentmanagement.domain.policy.PolicyCatalog;
 import com.galippala.documentmanagement.domain.shared.DomainException;
 
@@ -33,6 +35,7 @@ public final class CommandBus {
     private final MakeDraftHandler makeDraft;
     private final RenameHandler rename;
     private final SetPolicyHandler setPolicy;
+    private final DeleteHandler delete;
 
     public CommandBus(NodeRepository repository, UnitOfWork unitOfWork, PolicyCatalog catalog) {
         this.unitOfWork = unitOfWork;
@@ -40,6 +43,7 @@ public final class CommandBus {
         PlacementRules placementRules = new PlacementRules(repository);
         OperationGuard guard = new OperationGuard(catalog);
         NodeLookup lookup = new NodeLookup(repository);
+        SubtreeInspector subtreeInspector = new SubtreeInspector(repository, guard);
         this.createNode = new CreateNodeHandler(repository, pathResolver, placementRules, guard);
         this.list = new ListHandler(repository, pathResolver);
         this.getContent = new GetContentHandler(lookup, guard);
@@ -49,6 +53,7 @@ public final class CommandBus {
         this.makeDraft = new MakeDraftHandler(repository, lookup, guard);
         this.rename = new RenameHandler(repository, lookup, placementRules, guard);
         this.setPolicy = new SetPolicyHandler(repository, lookup, guard);
+        this.delete = new DeleteHandler(repository, lookup, subtreeInspector);
     }
 
     public CommandResult dispatch(Command command) {
@@ -70,6 +75,7 @@ public final class CommandBus {
             case MakeDraftCommand makeDraftCommand -> makeDraft.handle(makeDraftCommand);
             case RenameCommand renameCommand -> rename.handle(renameCommand);
             case SetPolicyCommand setPolicyCommand -> setPolicy.handle(setPolicyCommand);
+            case DeleteCommand deleteCommand -> delete.handle(deleteCommand);
         };
     }
 }
