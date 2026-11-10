@@ -10,4 +10,5 @@ public sealed interface Command
                 SetContentCommand,
                 ApproveCommand,
                 RejectCommand,
-                MakeDraftCommand {}
+                MakeDraftCommand,
+                RenameCommand {}
