@@ -13,4 +13,5 @@ public sealed interface Command
                 MakeDraftCommand,
                 RenameCommand,
                 SetPolicyCommand,
-                DeleteCommand {}
+                DeleteCommand,
+                MoveCommand {}

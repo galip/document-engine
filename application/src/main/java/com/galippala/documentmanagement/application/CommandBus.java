@@ -7,6 +7,7 @@ import com.galippala.documentmanagement.application.command.DeleteCommand;
 import com.galippala.documentmanagement.application.command.GetContentCommand;
 import com.galippala.documentmanagement.application.command.ListCommand;
 import com.galippala.documentmanagement.application.command.MakeDraftCommand;
+import com.galippala.documentmanagement.application.command.MoveCommand;
 import com.galippala.documentmanagement.application.command.RejectCommand;
 import com.galippala.documentmanagement.application.command.RenameCommand;
 import com.galippala.documentmanagement.application.command.SetContentCommand;
@@ -36,6 +37,7 @@ public final class CommandBus {
     private final RenameHandler rename;
     private final SetPolicyHandler setPolicy;
     private final DeleteHandler delete;
+    private final MoveHandler move;
 
     public CommandBus(NodeRepository repository, UnitOfWork unitOfWork, PolicyCatalog catalog) {
         this.unitOfWork = unitOfWork;
@@ -54,6 +56,7 @@ public final class CommandBus {
         this.rename = new RenameHandler(repository, lookup, placementRules, guard);
         this.setPolicy = new SetPolicyHandler(repository, lookup, guard);
         this.delete = new DeleteHandler(repository, lookup, subtreeInspector);
+        this.move = new MoveHandler(repository, pathResolver, placementRules, subtreeInspector, catalog);
     }
 
     public CommandResult dispatch(Command command) {
@@ -76,6 +79,7 @@ public final class CommandBus {
             case RenameCommand renameCommand -> rename.handle(renameCommand);
             case SetPolicyCommand setPolicyCommand -> setPolicy.handle(setPolicyCommand);
             case DeleteCommand deleteCommand -> delete.handle(deleteCommand);
+            case MoveCommand moveCommand -> move.handle(moveCommand);
         };
     }
 }
