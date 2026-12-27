@@ -6,22 +6,22 @@
 
     <parent>
         <groupId>com.galippala</groupId>
-        <artifactId>document-management</artifactId>
+        <artifactId>document-engine</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>document-management-infrastructure</artifactId>
-    <name>Document Management - Infrastructure</name>
+    <artifactId>document-engine-infrastructure</artifactId>
+    <name>Document Engine - Infrastructure</name>
     <description>Adapters: file input/output and HTTP (driving), in-memory persistence (driven).</description>
 
     <dependencies>
         <dependency>
             <groupId>com.galippala</groupId>
-            <artifactId>document-management-domain</artifactId>
+            <artifactId>document-engine-domain</artifactId>
         </dependency>
         <dependency>
             <groupId>com.galippala</groupId>
-            <artifactId>document-management-application</artifactId>
+            <artifactId>document-engine-application</artifactId>
         </dependency>
         <dependency>
             <groupId>tools.jackson.core</groupId>
@@ -34,7 +34,7 @@
 
         <dependency>
             <groupId>com.galippala</groupId>
-            <artifactId>document-management-test-support</artifactId>
+            <artifactId>document-engine-test-support</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

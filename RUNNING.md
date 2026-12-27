@@ -12,12 +12,12 @@
 ```
 
 On Windows, use `mvnw.cmd clean verify`. This compiles all modules, runs all tests and builds the executable jar
-`bootstrap/target/document-management.jar`.
+`bootstrap/target/document-engine.jar`.
 
 ## Run
 
 ```
-java -jar bootstrap/target/document-management.jar
+java -jar bootstrap/target/document-engine.jar
 ```
 
 The application starts an HTTP server on port 8080 (change it with `--server.port=<port>`). Send the commands to

@@ -1,10 +1,10 @@
-# Assumptions
+# Design decisions
 
-This file lists the edge cases, limits and rules that are not obvious, with the decision made for each of them.
-How to build and run the app is in [RUNNING.md](RUNNING.md).
+This file lists the edge cases, limits and rules that are not obvious from the [README](README.md), with the reason for
+each decision. How to build and run the app is in [RUNNING.md](RUNNING.md).
 
 Each item has a short code like `ROOT-2`. Some tests use these codes, so it is easy to see which test checks which
-assumption.
+decision.
 
 ## 1. Reading a line
 
@@ -14,9 +14,8 @@ assumption.
 
 ## 2. Input and output
 
-- **IO-1:** The input file has one command per line (JSON Lines). Empty or whitespace-only lines are skipped. One
-  result line is written to the output file for every command, in the same order, so an empty input file gives an
-  empty output file.
+- **IO-1:** The input has one command per line (JSON Lines). Empty or whitespace-only lines are skipped. One result line
+  is written for every command, in the same order, so an empty input gives an empty output.
 - **IO-2:** If a command fails, its error is written and the app continues with the next command.
 - **IO-3:** A failed command returns `{"result":false,"message":"..."}`. The message is always a string, also for `list`
   and `get-content`. Unknown commands, missing fields and wrong field types return an error in the same format.
@@ -140,12 +139,13 @@ Root is only for directories and published documents.
 
 ## 9. Architecture
 
-- Java 25 and Maven, no framework. The domain code only depends on the JDK.
+- Java 25 and Maven. The domain code only depends on the JDK. Spring is used only in `infrastructure` (HTTP adapter) and
+  `bootstrap` (wiring).
 - Ports and adapters (hexagonal), with five Maven modules: `domain`, `application`, `infrastructure`, `bootstrap` and
   `test-support`. A module can only use the modules in its own `pom.xml`, so the compiler keeps the dependency
   direction.
 - Each node (directory or document) is its own aggregate. Rules about more than one node are in domain services.
-- Data is kept in memory, so every run starts with an empty root. Commands run one by one in a single thread.
+- Data is kept in memory, and every request starts with an empty root. The commands of a request run one by one.
 
 ## 10. Tests
 
@@ -153,5 +153,5 @@ Root is only for directories and published documents.
   (`ApplicationAcceptanceTest`).
 - The real repository and the fake one used in tests pass the same contract test, so they behave the same way.
 - There are no mocks. Tests use real objects, fakes and a fixed clock.
-- A test has a `@DisplayName` only when it checks an assumption from this file, or when its input doesn't fit in the
+- A test has a `@DisplayName` only when it checks a decision from this file, or when its input doesn't fit in the
   method name.

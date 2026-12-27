@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.galippala</groupId>
-    <artifactId>document-management</artifactId>
+    <artifactId>document-engine</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>Document Management - Parent</name>
-    <description>Document management application built with DDD and hexagonal architecture</description>
+    <name>Document Engine - Parent</name>
+    <description>Document management engine built with DDD and hexagonal architecture</description>
     <modules>
         <module>domain</module>
         <module>application</module>
@@ -48,22 +48,22 @@
             <!-- Project modules -->
             <dependency>
                 <groupId>com.galippala</groupId>
-                <artifactId>document-management-domain</artifactId>
+                <artifactId>document-engine-domain</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.galippala</groupId>
-                <artifactId>document-management-application</artifactId>
+                <artifactId>document-engine-application</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.galippala</groupId>
-                <artifactId>document-management-infrastructure</artifactId>
+                <artifactId>document-engine-infrastructure</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.galippala</groupId>
-                <artifactId>document-management-test-support</artifactId>
+                <artifactId>document-engine-test-support</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

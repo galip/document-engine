@@ -6,12 +6,12 @@
 
     <parent>
         <groupId>com.galippala</groupId>
-        <artifactId>document-management</artifactId>
+        <artifactId>document-engine</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>document-management-domain</artifactId>
-    <name>Document Management - Domain</name>
+    <artifactId>document-engine-domain</artifactId>
+    <name>Document Engine - Domain</name>
     <description>Business rules. Depends only on the JDK.</description>
 
     <dependencies>
