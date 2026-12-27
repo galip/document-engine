@@ -17,23 +17,26 @@ On Windows, use `mvnw.cmd clean verify`. This compiles all modules, runs all tes
 ## Run
 
 ```
-java -jar bootstrap/target/document-management.jar <input file> <output file>
+java -jar bootstrap/target/document-management.jar
 ```
 
-The input file has one JSON command per line. The output file gets one result line for every command, in the same
-order. Empty lines are skipped.
+The application starts an HTTP server on port 8080 (change it with `--server.port=<port>`). Send the commands to
+`POST /command` as JSON Lines, one command per line. The answer has status 200, content type `application/x-ndjson`
+and one result line for every command, in the same order. Empty lines are skipped.
 
 Example with the walkthrough scenario:
 
 ```
-java -jar bootstrap/target/document-management.jar \
-    bootstrap/src/test/resources/acceptance/spec-walkthrough/input.jsonl \
-    bootstrap/target/output.jsonl
+curl -X POST http://localhost:8080/command \
+    -H 'Content-Type: application/x-ndjson' \
+    --data-binary @bootstrap/src/test/resources/acceptance/spec-walkthrough/input.jsonl
 ```
 
-The expected result is in `expected-output.jsonl`, next to the input file. `ApplicationAcceptanceTest` runs the same
-example and compares the two files.
+Use `--data-binary`, not `-d`: `-d` drops the line breaks and the commands run together into one line.
+
+The expected result is in `expected-output.jsonl`, next to the input file. `ApplicationAcceptanceTest` starts the
+application, sends the same example and compares the answer with that file.
 
 ## Notes
 
-- Data is kept in memory, so every run starts with an empty root.
+- Data is kept in memory, and every request starts with an empty root.

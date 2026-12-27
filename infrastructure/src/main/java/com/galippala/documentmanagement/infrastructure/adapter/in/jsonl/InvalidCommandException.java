@@ -1,4 +1,4 @@
-package com.galippala.documentmanagement.infrastructure.adapter.in.file;
+package com.galippala.documentmanagement.infrastructure.adapter.in.jsonl;
 
 import java.io.Serial;
 

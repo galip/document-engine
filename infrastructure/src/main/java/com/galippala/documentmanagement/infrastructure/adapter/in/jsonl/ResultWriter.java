@@ -1,4 +1,4 @@
-package com.galippala.documentmanagement.infrastructure.adapter.in.file;
+package com.galippala.documentmanagement.infrastructure.adapter.in.jsonl;
 
 import com.galippala.documentmanagement.application.CommandResult;
 import tools.jackson.databind.json.JsonMapper;

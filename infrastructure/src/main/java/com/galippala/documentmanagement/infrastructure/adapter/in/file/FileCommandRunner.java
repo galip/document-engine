@@ -1,8 +1,7 @@
 package com.galippala.documentmanagement.infrastructure.adapter.in.file;
 
 import com.galippala.documentmanagement.application.CommandBus;
-import com.galippala.documentmanagement.application.CommandResult;
-import com.galippala.documentmanagement.application.command.Command;
+import com.galippala.documentmanagement.infrastructure.adapter.in.jsonl.JsonLineCommandProcessor;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,12 +14,10 @@ import java.util.List;
  */
 public final class FileCommandRunner {
 
-    private final CommandBus bus;
-    private final CommandReader reader = new CommandReader();
-    private final ResultWriter writer = new ResultWriter();
+    private final JsonLineCommandProcessor processor;
 
     public FileCommandRunner(CommandBus bus) {
-        this.bus = bus;
+        this.processor = new JsonLineCommandProcessor(bus);
     }
 
     public void run(Path input, Path output) throws IOException {
@@ -29,18 +26,8 @@ public final class FileCommandRunner {
             if (line.isBlank()) {
                 continue;
             }
-            results.add(writer.write(execute(line)));
+            results.add(processor.render(processor.execute(line)));
         }
         Files.write(output, results);
-    }
-
-    private CommandResult execute(String line) {
-        Command command;
-        try {
-            command = reader.read(line);
-        } catch (InvalidCommandException exception) {
-            return new CommandResult.Failure(exception.getMessage());
-        }
-        return bus.dispatch(command);
     }
 }

@@ -1,4 +1,4 @@
-package com.galippala.documentmanagement.infrastructure.adapter.in.file;
+package com.galippala.documentmanagement.infrastructure.adapter.in.jsonl;
 
 import com.galippala.documentmanagement.application.command.ApproveCommand;
 import com.galippala.documentmanagement.application.command.Command;

@@ -1,4 +1,4 @@
-package com.galippala.documentmanagement.infrastructure.adapter.in.file;
+package com.galippala.documentmanagement.infrastructure.adapter.in.jsonl;
 
 import com.galippala.documentmanagement.application.command.ApproveCommand;
 import com.galippala.documentmanagement.application.command.Command;
@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.stream.StreamSupport;
 
 /**
- * Turns one line of the input file into a command. Field names without quotes and anything after the first JSON object
- * are accepted, so the example lines of the spec can be used as they are.
+ * Turns one line of the input into a command. Field names without quotes and anything after the first JSON object are
+ * accepted, so hand-written lines are easier to use.
  */
 public final class CommandReader {
 
